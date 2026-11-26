@@ -1,42 +1,18 @@
-"""The byte pattern of the game's unique_ui_id script function (from the mod "Skaven lore-firendly (no) friendly
-fire", same author, MIT): the battle script finds the offset of a unit's id in the game's unit object with it."""
-import re
+"""Values from the Skaven friendly fire mod of the same author (MIT), generated from its source/cave.py:
+the byte pattern of the unique_ui_id script function of the game (the battle script finds the offset of the id of
+a unit with it) and its friendly fire cave (site pattern, code, table layout), which the battle script needs.
+"""
 
-P_UID_SRC = '''
-48 8B F1                    ; mov rsi,rcx               this
-48 8B FA                    ; mov rdi,rdx
-48 8B CA                    ; mov rcx,rdx
-E8 ?? ?? ?? ??              ; call
-48 8B CF                    ; mov rcx,rdi
-48 8B D8                    ; mov rbx,rax
-E8 ?? ?? ?? ??              ; call
-48 8B 4E 08                 ; mov rcx,[rsi+8]           Unit*
-8B 91
-|
-?? ?? ?? ??                 ; mov edx,[rcx+0x3ea0]      unique_ui_id
-48 8B CB                    ; mov rcx,rbx
-E8 ?? ?? ?? ??              ; call
-48 8B 5C 24 30              ; mov rbx,[rsp+0x30]
-B8 01 00 00 00              ; mov eax,1
-'''
-
-
-def parse(src):
-    """-> (pattern string for memreader, offset of the '|' mark in bytes)"""
-    toks = []
-    mark = None
-    for line in src.splitlines():
-        line = line.split(';')[0].strip()
-        if not line:
-            continue
-        if line == '|':
-            mark = len(toks)
-            continue
-        toks += line.split()
-    for t in toks:
-        assert t == '??' or re.fullmatch('[0-9A-F]{2}', t), t
-    assert toks[0] != '??' and len(toks) <= 256, len(toks)
-    return ' '.join(toks), mark
-
-
-P_UID, UID_OFF = parse(P_UID_SRC)
+P_SITE = '8B 55 6F 83 EA 01 0F 84 DF 00 00 00 83 EA 01 0F 84 BD 00 00 00 83 EA 01 74 09 83 FA 01 0F 85 DC 00 00 00 4C 8B 75 7F 4D 85 F6 74 30 48 8B B8 ?? ?? ?? ?? 48 85 FF 74 2D 49 8D 4E ?? 48 8B 01 FF 10 48 8B 57 ?? 48 8D 4F ?? 8B D8 FF 12 3B C3 75 14 F3 0F 59 35 ?? ?? ?? ?? 8B 7D 5F 4C 8B 75 67 E9 96 00 00 00 49 8B 95 ?? ?? ?? ?? 48 85 D2 74 E8 49 8B 46 ?? 48 8B 88 ?? ?? ?? ?? 8B 41 ?? 39 42 ?? 75 D5 48 8B 46 ?? 48 8B 88 ?? ?? ?? ?? 48 8B 41 ?? 48 8B 88 ?? ?? ?? ?? 48 8B 49 ?? E8 ?? ?? ?? ?? 83 7D 6F 04 8B 7D 5F 75 13 F3 0F 59 B0 ?? ?? ?? ?? F3 44 0F 59 88 ?? ?? ?? ?? EB 9D F3 0F 59 B0 ?? ?? ?? ?? F3 44 0F 59 88 ?? ?? ?? ?? EB 8A'
+SITE_OFF = 132
+P_UID = '48 8B F1 48 8B FA 48 8B CA E8 ?? ?? ?? ?? 48 8B CF 48 8B D8 E8 ?? ?? ?? ?? 48 8B 4E 08 8B 91 ?? ?? ?? ?? 48 8B CB E8 ?? ?? ?? ?? 48 8B 5C 24 30 B8 01 00 00 00'
+UID_OFF = 31
+CAVE_A = b'H\xb8'
+CAVE_B = b'\x838\x00tNH\x85\xfftIH\x8dH\x10H\x8b\x11H\x85\xd2t=L9\xf2t\x06H\x83\xc1\x08\xeb\xed\x83x\x04\x00u\x1aH\x8d\x88\x00\x04\x00\x00H\x8b\x11H\x85\xd2t\x1dH9\xfat\x06H\x83\xc1\x08\xeb\xed\xff\x80@\x10\x00\x00H\xb8'
+CAVE_C = b'\xff\xe0'
+OFF_ENABLE = 0
+OFF_ALL = 4
+OFF_SHOOTERS = 16
+OFF_BLOCKERS = 1024
+MAX_SHOOTERS = 124
+MAX_BLOCKERS = 382
